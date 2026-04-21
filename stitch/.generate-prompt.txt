@@ -1,0 +1,104 @@
+# Sayac-2837200 — Urun Gereksinimleri Dokumani (PRD)
+
+## 1. Genel Bakis
+
+Sayac-2837200, kullanicilarin sayisal degerleri artirma, azaltma ve sifirlama islemlerini gerceklestirebilecekleri interaktif bir web sayaci uygulamasidir. Uygulama tarayicida localStorage ile veri kaliciligi saglar. Son 10 degisiklik timestamp ile gosterilir. Karanlik ve acik tema desteği mevcuttur. Turkce arayuz ile yerel kullanicilara dogal ve akici bir deneyim sunar.
+
+Hedef kitle: Gunluk kullanicilar, ogrenciler, isletme sahipleri (stok sayimi, ziyaretci sayaci, egzersiz takibi gibi basit ihtiyaclar icin).
+
+## 2. Hedefler
+
+- **Saya Artirma/Azaltma/Sifirlama**: Kullanici sayiyi kolayca artirabilir, azaltabilir ve sifirlayabilir.
+- **Degisiklik Gecmisi**: Son 10 degisiklik timestamp ile birlikte liste halinde gosterilir.
+- **Tema Degisimi**: Karanlik ve acik tema arasinda gecis yapilabilir, tercih localStorage'da saklanir.
+- **Veri Kaliciligi**: localStorage ile sayac degeri ve gecmis tarayicida saklanir, sayfa yenilense bile korunur.
+- **WCAG 2.1 AA Erisilebilirlik**: Klavye navigasyonu, ekran okuyucu destegi, yeterli kontrast orani.
+- **Mobil Uyumluluk**: 320px'ten 1920px'e kadar tum ekran boyutlarinda duzgun calisir.
+
+## 3. Tech Stack Detayi
+
+| Katman | Teknoloji |
+|--------|-----------|
+| Framework | React 18.3.1 |
+| Build Tool | Vite 5.x |
+| Language | TypeScript 5.x |
+| Styling | Tailwind CSS 3.x (custom theme) |
+| State Management | React useState + useReducer |
+| Storage | localStorage API |
+| Icons | Lucide React |
+| Fonts | Inter (body), Space Grotesk (headings) |
+
+## 4. Fonksiyonel Gereksinimler
+
+### 4.1 Sayac Degeri Kontrolu
+- **Artir butonu**: Mevcut degeri 1 artirir. Buton etiketi: "Arttir". Icon: Plus.
+- **Azalt butonu**: Mevcut degeri 1 azaltir. Negatif degerlere izin verilir. Buton etiketi: "Azalt". Icon: Minus.
+- **Sifirla butonu**: Sayac degerini 0'a getirir. Buton etiketi: "Sifirla". Icon: RotateCcw.
+- **Gosterim**: Sayac degeri buyuk font ile ekranda gosterilir. Format: tam sayi, negatif onunde eksi isareti.
+
+### 4.2 Degisiklik Gecmisi
+- Son 10 degisiklik listelenir (en yenisi ustte).
+- Her kayit: islem tipi, timestamp GG.AA.YYYY SS:DD:SN, onceki->yeni deger.
+- localStorage'da saklanir, sayfa yenilendiginde korunur.
+- Bos durumda: "Henuz islem yapilmadi" mesaji.
+- FIFO max 10.
+
+### 4.3 Tema Degisimi
+- Toggle butonu sag ust kosede. Sun/Moon icon.
+- localStorage key: sayac-2837200-theme. prefers-color-scheme baslangic.
+- 300ms fade transition.
+
+### 4.4 Veri Kaliciligi
+- Storage key'leri: sayac-2837200-state, sayac-2837200-theme
+
+### 4.5 Erisilebilirlik
+- Klavye Tab/Enter/Space, aria-label, aria-live="polite", focus 2px outline, kontrast >= 4.5:1, touch >= 44x44px
+
+## 5. Veri Modeli
+
+```typescript
+interface CounterState { count: number; history: HistoryEntry[]; }
+interface HistoryEntry { id: string; type: 'increment' | 'decrement' | 'reset'; previousValue: number; newValue: number; timestamp: string; }
+type Theme = 'light' | 'dark' | 'system';
+```
+
+## 6. UI/UX Design System (Playful)
+
+**Acik Tema:** Background #F0F4FF, Surface #FFFFFF, Primary #6366F1, Secondary #8B5CF6, Text #1E293B
+**Karanlik Tema:** Background #0F172A, Surface #1E293B, Primary #818CF8, Secondary #A78BFA, Text #F1F5F9
+**Typography:** Sayac degeri Space Grotesk 96px 700, Baslik 24px 600, Buton Inter 16px 500
+**Icons:** Lucide React (Plus, Minus, RotateCcw, Sun, Moon)
+**Border Radius:** 8/12/16px
+
+## 7. Non-Functional
+- LCP < 1.5s, TTI < 2s, Bundle < 100KB gzip
+- WCAG 2.1 AA, Chrome 90+, iOS Safari 14+
+- Responsive 320px - 1920px
+
+## 8. Proje Yapisi
+
+sayac-2837200/src/{components,hooks,utils,types}/{CounterDisplay,ActionButtons,HistoryList,HistoryItem,ThemeToggle,useCounter,useHistory,useTheme,time}.tsx + App.tsx main.tsx
+
+## 9. Window State
+
+window.app = { state: 'idle'|'updating', count, historyLength, theme }
+
+## 10. Ekranlar
+
+| # | Ekran Adi | Tur | Aciklama |
+|---|-----------|-----|----------|
+| 1 | Ana Saya Ekrani | main | Sayac degeri, butonlar, tema toggle |
+| 2 | Bos Gecmis Durumu | empty-state | Henuz islem yapilmadi |
+| 3 | Karanlik Tema | dark-theme | Karanlik tema gorunumu |
+| 4 | Mobil Duzen | responsive | Mobil dikey yerlesim |
+
+Generate a SEPARATE screen design for EVERY page, view, modal, dialog, tab panel, and settings screen described in this PRD. Do NOT skip ANY screen — even if it seems minor.
+
+MANDATORY SCREENS:
+- If the PRD mentions "settings" or "ayarlar" → generate a Settings screen
+- If the PRD mentions tabs or bottom navigation → generate EACH tab view as a separate screen
+- If the PRD mentions modals (statistics, help, share, confirmation) → generate each as a separate screen
+- If the PRD mentions error states, empty states, loading states → generate those too
+- Generate at least as many screens as there are distinct views/pages/modals in the PRD
+
+All visible text must be in Turkish. Use a dark, modern theme.
